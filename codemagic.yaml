@@ -1,0 +1,36 @@
+workflows:
+  android-workflow:
+    name: LAN对讲 Android Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+      vars:
+        PACKAGE_NAME: "com.example.lanwalkie"
+    scripts:
+      - name: Set Android SDK location
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+      - name: Make gradlew executable
+        script: |
+          # 如果没有 gradlew，使用系统 gradle 或生成 wrapper
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.2
+          fi
+          chmod +x ./gradlew
+      - name: Build Debug APK
+        script: |
+          ./gradlew assembleDebug --stacktrace
+      - name: Build Release APK
+        script: |
+          ./gradlew assembleRelease --stacktrace
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
+      - app/build/outputs/apk/release/*.apk
+    publishing:
+      email:
+        recipients:
+          - your-email@example.com
+        notify:
+          success: true
+          failure: true
